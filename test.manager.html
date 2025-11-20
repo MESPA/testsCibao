@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Case Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .header-nav {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+        
+        .tab:hover {
+            background: rgba(102,126,234,0.1);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .step-container {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .test-case-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .test-case-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .test-case-id {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+            font-family: monospace;
+        }
+        
+        .test-case-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 8px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 8px;
+        }
+        
+        .badge-priority-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .badge-priority-medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+        
+        .badge-priority-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-status-pass {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-status-fail {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .badge-status-pending {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .test-case-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        
+        .btn-danger {
+            background: #fc8181;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #f56565;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+        
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Test Case Manager</h1>
+            <p>Sistema de Gestión de Casos de Prueba</p>
+            <div class="header-nav">
+                <a href="index.html" class="nav-btn">📊 Matriz de Trazabilidad</a>
+                <button class="nav-btn" onclick="saveToJSON()">💾 Guardar JSON</button>
+                <button class="nav-btn" onclick="loadFromJSON()">📂 Cargar JSON</button>
+                <button class="nav-btn" onclick="exportToPDF()" style="background: rgba(237,54,110,0.3); border-color: rgba(237,54,110,0.5);">📊 Exportar PDF</button>
+                <button class="nav-btn" onclick="clearAllData()" style="background: rgba(237,137,54,0.3); border-color: rgba(237,137,54,0.5);">🗑️ Limpiar Todo</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('create')">✏️ Crear Test Case</button>
+            <button class="tab" onclick="switchTab('list')">📋 Lista de Test Cases</button>
+            <button class="tab" onclick="switchTab('stats')">📊 Estadísticas</button>
+        </div>
+        
+        <!-- TAB: Crear Test Case -->
+        <div id="tab-create" class="tab-content active">
+            <h2 style="margin-bottom: 20px;">Crear Nuevo Caso de Prueba</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ID del Test Case</label>
+                    <input type="text" id="testId" placeholder="TC-001">
+                </div>
+                <div class="form-group">
+                    <label>ID del Requisito</label>
+                    <input type="text" id="reqId" placeholder="REQ-001">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Título del Test Case</label>
+                <input type="text" id="testTitle" placeholder="Verificar login con credenciales válidas">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Módulo/Área</label>
+                    <input type="text" id="testModule" placeholder="Autenticación">
+                </div>
+                <div class="form-group">
+                    <label>Prioridad</label>
+                    <select id="testPriority">
+                        <option value="high">Alta (P0-P1)</option>
+                        <option value="medium" selected>Media (P2)</option>
+                        <option value="low">Baja (P3)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Descripción/Objetivo</label>
+                <textarea id="testDescription" placeholder="Describir qué valida este caso de prueba..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Pre-condiciones</label>
+                <textarea id="testPreconditions" placeholder="• Usuario registrado en el sistema&#10;• Base de datos con datos de prueba"></textarea>
+            </div>
+            
+            <h3 style="margin: 30px 0 15px;">Pasos de Ejecución</h3>
+            <div id="stepsContainer">
+                <!-- Los pasos se agregan dinámicamente -->
+            </div>
+            <button class="btn btn-secondary" onclick="addStep()">+ Agregar Paso</button>
+            
+            <div class="form-group" style="margin-top: 30px;">
+                <label>Resultado Esperado Final</label>
+                <textarea id="testExpectedResult" placeholder="Describir el estado final esperado del sistema..."></textarea>
+            </div>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label>📷 Evidencias (Imágenes)</label>
+                <input type="file" id="testEvidences" accept="image/*" multiple style="padding: 8px;">
+                <small style="color: #718096; display: block; margin-top: 5px;">Puedes seleccionar múltiples imágenes como evidencia</small>
+                <div id="evidencePreview" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;"></div>
+            </div>
+            
+            <div style="margin-top: 30px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="saveTestCase()">💾 Guardar Test Case</button>
+                <button class="btn btn-secondary" onclick="clearForm()">🔄 Limpiar Formulario</button>
+            </div>
+        </div>
+        
+        <!-- TAB: Lista de Test Cases -->
+        <div id="tab-list" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Casos de Prueba Creados</h2>
+            
+            <div class="search-box">
+                <input type="text" placeholder="🔍 Buscar por ID, título, módulo..." onkeyup="filterTests(this.value)">
+            </div>
+            
+            <div id="testCasesList">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 2a1 1 0 0 0-.894.553L7.382 4H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3.382l-.724-1.447A1 1 0 0 0 15 2H9zM4 10v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9H4z"/>
+                    </svg>
+                    <h3>No hay casos de prueba creados</h3>
+                    <p>Comienza creando tu primer test case en la pestaña "Crear Test Case"</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB: Estadísticas -->
+        <div id="tab-stats" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Estadísticas de Testing</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Test Cases</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                    <div class="stat-value" id="statPass">0</div>
+                    <div class="stat-label">Pasaron</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);">
+                    <div class="stat-value" id="statFail">0</div>
+                    <div class="stat-label">Fallaron</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);">
+                    <div class="stat-value" id="statPending">0</div>
+                    <div class="stat-label">Pendientes</div>
+                </div>
+            </div>
+            
+            <div style="background: white; padding: 30px; border-radius: 12px; border: 2px solid #e2e8f0;">
+                <h3 style="margin-bottom: 20px;">Cobertura por Módulo</h3>
+                <div id="moduleStats"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testCases = [];
+        let stepCounter = 0;
+        let testCounter = 1;
+        let isEditingMode = false; // Variable para controlar si estamos editando
+        
+        // Cargar datos al iniciar
+        window.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            addStep();
+            generateTestId();
+            
+            // Preview de evidencias
+            const evidenceInput = document.getElementById('testEvidences');
+            if (evidenceInput) {
+                evidenceInput.addEventListener('change', function(e) {
+                    const preview = document.getElementById('evidencePreview');
+                    preview.innerHTML = '';
+                    
+                    Array.from(e.target.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const img = document.createElement('img');
+                            img.src = event.target.result;
+                            img.style.width = '100px';
+                            img.style.height = '100px';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '8px';
+                            img.style.border = '2px solid #e2e8f0';
+                            preview.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+        });
+        
+        function generateTestId() {
+            document.getElementById('testId').value = `TC-${String(testCounter).padStart(3, '0')}`;
+        }
+        
+        // Función para guardar en localStorage
+        function saveToStorage() {
+            localStorage.setItem('testCasesData', JSON.stringify(testCases));
+            localStorage.setItem('testCounter', testCounter.toString());
+            console.log('Datos guardados automáticamente');
+        }
+        
+        // Función para cargar desde localStorage
+        function loadFromStorage() {
+            const saved = localStorage.getItem('testCasesData');
+            const savedCounter = localStorage.getItem('testCounter');
+            
+            if (saved) {
+                testCases = JSON.parse(saved);
+                
+                // Calcular el próximo ID basado en los test cases existentes
+                if (testCases.length > 0) {
+                    const maxId = Math.max(...testCases.map(tc => {
+                        const idNum = parseInt(tc.id.split('-')[1]);
+                        return isNaN(idNum) ? 0 : idNum;
+                    }));
+                    testCounter = maxId + 1;
+                }
+                
+                renderTestCases();
+                renderStats();
+            }
+            
+            if (savedCounter && testCases.length === 0) {
+                testCounter = parseInt(savedCounter);
+            }
+        }
+        
+        // Función para guardar JSON
+        function saveToJSON() {
+            const jsonData = {
+                testCases: testCases,
+                metadata: {
+                    totalTests: testCases.length,
+                    exportDate: new Date().toISOString(),
+                    testCounter: testCounter
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'test_cases_' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+            alert('✅ Archivo JSON descargado exitosamente');
+        }
+        
+        // Función para cargar JSON
+        function loadFromJSON() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const jsonData = JSON.parse(event.target.result);
+                        
+                        if (jsonData.testCases && Array.isArray(jsonData.testCases)) {
+                            testCases = jsonData.testCases;
+                            if (jsonData.metadata && jsonData.metadata.testCounter) {
+                                testCounter = jsonData.metadata.testCounter;
+                            }
+                            saveToStorage();
+                            renderTestCases();
+                            renderStats();
+                            generateTestId();
+                            alert('✅ Datos cargados exitosamente desde JSON');
+                        } else {
+                            alert('❌ El archivo JSON no tiene el formato correcto');
+                        }
+                    } catch (error) {
+                        alert('❌ Error al leer el archivo JSON: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+        
+        // Función para limpiar todos los datos
+        function clearAllData() {
+            if (confirm('⚠️ ¿Estás seguro de que quieres eliminar TODOS los test cases? Esta acción no se puede deshacer.')) {
+                localStorage.removeItem('testCasesData');
+                localStorage.removeItem('testCounter');
+                testCases = [];
+                testCounter = 1;
+                renderTestCases();
+                renderStats();
+                generateTestId();
+                alert('✅ Todos los datos han sido eliminados');
+            }
+        }
+        
+        // Función para exportar a PDF
+        function exportToPDF() {
+            if (testCases.length === 0) {
+                alert('⚠️ No hay test cases para exportar');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            let yPosition = 20;
+            const pageHeight = doc.internal.pageSize.height;
+            const marginBottom = 20;
+            
+            // Título principal
+            doc.setFontSize(18);
+            doc.setTextColor(102, 126, 234);
+            doc.text('Reporte de Test Cases', 105, yPosition, { align: 'center' });
+            yPosition += 10;
+            
+            // Fecha de generación
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Fecha de generacion: ${new Date().toLocaleDateString('es-ES')}`, 105, yPosition, { align: 'center' });
+            yPosition += 15;
+            
+            // Estadísticas generales
+            const total = testCases.length;
+            const pass = testCases.filter(tc => tc.status === 'pass').length;
+            const fail = testCases.filter(tc => tc.status === 'fail').length;
+            const pending = testCases.filter(tc => tc.status === 'pending').length;
+            
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Total: ${total} | Pasados: ${pass} | Fallados: ${fail} | Pendientes: ${pending}`, 105, yPosition, { align: 'center' });
+            yPosition += 15;
+            
+            // Iterar sobre cada test case
+            testCases.forEach((tc, index) => {
+                // Verificar si necesitamos una nueva página
+                if (yPosition > pageHeight - marginBottom - 60) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                // Separador
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, yPosition, 190, yPosition);
+                yPosition += 8;
+                
+                // ID y Título
+                doc.setFontSize(14);
+                doc.setTextColor(102, 126, 234);
+                doc.text(`${tc.id}: ${tc.title}`, 20, yPosition);
+                yPosition += 7;
+                
+                // Info básica
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Requisito: ${tc.reqId} | Modulo: ${tc.module} | Prioridad: ${tc.priority.toUpperCase()}`, 20, yPosition);
+                yPosition += 5;
+                
+                // Estado
+                let statusColor = [100, 100, 100];
+                let statusText = 'Pendiente';
+                if (tc.status === 'pass') {
+                    statusColor = [72, 187, 120];
+                    statusText = 'Paso';
+                } else if (tc.status === 'fail') {
+                    statusColor = [252, 129, 129];
+                    statusText = 'Fallo';
+                }
+                doc.setTextColor(...statusColor);
+                doc.text(`Estado: ${statusText}`, 20, yPosition);
+                yPosition += 7;
+                
+                // Descripción
+                doc.setFontSize(9);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Descripcion:', 20, yPosition);
+                yPosition += 5;
+                const descLines = doc.splitTextToSize(tc.description || 'N/A', 170);
+                doc.text(descLines, 20, yPosition);
+                yPosition += descLines.length * 5;
+                
+                // Pre-condiciones
+                if (yPosition > pageHeight - marginBottom - 30) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                doc.text('Pre-condiciones:', 20, yPosition);
+                yPosition += 5;
+                const preLines = doc.splitTextToSize(tc.preconditions || 'N/A', 170);
+                doc.text(preLines, 20, yPosition);
+                yPosition += preLines.length * 5;
+                
+                // Pasos
+                if (tc.steps && tc.steps.length > 0) {
+                    if (yPosition > pageHeight - marginBottom - 30) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    doc.text('Pasos:', 20, yPosition);
+                    yPosition += 5;
+                    
+                    tc.steps.forEach(step => {
+                        if (yPosition > pageHeight - marginBottom - 20) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        doc.text(`  ${step.number}. ${step.action}`, 20, yPosition);
+                        yPosition += 4;
+                        if (step.data) {
+                            doc.setTextColor(100, 100, 100);
+                            doc.text(`     Datos: ${step.data}`, 20, yPosition);
+                            yPosition += 4;
+                        }
+                        if (step.expected) {
+                            doc.setTextColor(100, 100, 100);
+                            doc.text(`     Esperado: ${step.expected}`, 20, yPosition);
+                            yPosition += 4;
+                        }
+                        doc.setTextColor(0, 0, 0);
+                    });
+                }
+                
+                // Resultado esperado
+                if (yPosition > pageHeight - marginBottom - 20) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                doc.text('Resultado Esperado:', 20, yPosition);
+                yPosition += 5;
+                const resultLines = doc.splitTextToSize(tc.expectedResult || 'N/A', 170);
+                doc.text(resultLines, 20, yPosition);
+                yPosition += resultLines.length * 5 + 5;
+                
+                // Evidencias
+                if (tc.evidences && tc.evidences.length > 0) {
+                    doc.setTextColor(102, 126, 234);
+                    doc.text(`Evidencias: ${tc.evidences.length} imagen(es) adjunta(s)`, 20, yPosition);
+                    yPosition += 5;
+                    doc.setTextColor(0, 0, 0);
+                }
+                
+                yPosition += 5;
+            });
+            
+            // Guardar el PDF
+            doc.save(`Test_Cases_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+            alert('✅ Reporte PDF generado exitosamente!');
+        }
+        
+        function switchTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar tab seleccionado
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'list') {
+                renderTestCases();
+            } else if (tabName === 'stats') {
+                renderStats();
+            }
+        }
+        
+        function addStep() {
+            stepCounter++;
+            const container = document.getElementById('stepsContainer');
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'step-container';
+            stepDiv.innerHTML = `
+                <div class="step-header">
+                    <div class="step-number">${stepCounter}</div>
+                    <button class="btn btn-danger btn-small" onclick="removeStep(this)">Eliminar</button>
+                </div>
+                <div class="form-group">
+                    <label>Acción</label>
+                    <input type="text" placeholder="Navegar a la página de login">
+                </div>
+                <div class="form-group">
+                    <label>Datos de Entrada</label>
+                    <input type="text" placeholder="URL: https://example.com/login">
+                </div>
+                <div class="form-group">
+                    <label>Resultado Esperado</label>
+                    <input type="text" placeholder="Página se carga correctamente">
+                </div>
+            `;
+            container.appendChild(stepDiv);
+        }
+        
+        function removeStep(btn) {
+            btn.closest('.step-container').remove();
+            renumberSteps();
+        }
+        
+        function renumberSteps() {
+            const steps = document.querySelectorAll('.step-container');
+            steps.forEach((step, index) => {
+                step.querySelector('.step-number').textContent = index + 1;
+            });
+            stepCounter = steps.length;
+        }
+        
+        function saveTestCase() {
+            const testId = document.getElementById('testId').value;
+            const title = document.getElementById('testTitle').value;
+            
+            if (!title) {
+                alert('Por favor ingresa un título para el test case');
+                return;
+            }
+            
+            // Si estamos en modo edición, buscar el test case existente
+            const existingIndex = isEditingMode ? testCases.findIndex(tc => tc.id === testId) : -1;
+            
+            const testCase = {
+                id: testId,
+                reqId: document.getElementById('reqId').value,
+                title: title,
+                module: document.getElementById('testModule').value,
+                priority: document.getElementById('testPriority').value,
+                description: document.getElementById('testDescription').value,
+                preconditions: document.getElementById('testPreconditions').value,
+                expectedResult: document.getElementById('testExpectedResult').value,
+                status: existingIndex >= 0 ? testCases[existingIndex].status : 'pending',
+                steps: [],
+                evidences: [],
+                createdDate: existingIndex >= 0 ? testCases[existingIndex].createdDate : new Date().toLocaleDateString('es-ES'),
+                lastModified: new Date().toLocaleDateString('es-ES')
+            };
+            
+            // Recoger pasos
+            document.querySelectorAll('.step-container').forEach((step, index) => {
+                const inputs = step.querySelectorAll('input');
+                testCase.steps.push({
+                    number: index + 1,
+                    action: inputs[0].value,
+                    data: inputs[1].value,
+                    expected: inputs[2].value
+                });
+            });
+            
+            // Procesar evidencias (imágenes)
+            const evidenceFiles = document.getElementById('testEvidences').files;
+            
+            if (evidenceFiles.length === 0) {
+                // Si no hay evidencias nuevas, mantener las existentes
+                if (existingIndex >= 0 && testCases[existingIndex].evidences) {
+                    testCase.evidences = testCases[existingIndex].evidences;
+                }
+                saveTestCaseData(testCase, existingIndex);
+            } else {
+                let processed = 0;
+                Array.from(evidenceFiles).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        testCase.evidences.push({
+                            name: file.name,
+                            data: e.target.result,
+                            type: file.type
+                        });
+                        processed++;
+                        
+                        if (processed === evidenceFiles.length) {
+                            saveTestCaseData(testCase, existingIndex);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+        
+        function saveTestCaseData(testCase, existingIndex) {
+            if (existingIndex >= 0) {
+                // Actualizar test case existente
+                testCases[existingIndex] = testCase;
+                alert('✅ Test Case actualizado exitosamente!');
+                // No incrementar el contador al actualizar
+            } else {
+                // Agregar nuevo test case
+                testCases.push(testCase);
+                alert('✅ Test Case creado exitosamente!');
+                // Incrementar el contador DESPUÉS de agregar
+                testCounter++;
+            }
+            
+            // Resetear modo de edición
+            isEditingMode = false;
+            
+            saveToStorage();
+            clearForm();
+            // Generar el siguiente ID disponible
+            generateTestId();
+            renderTestCases();
+            renderStats();
+        }
+        
+        function clearForm() {
+            document.getElementById('reqId').value = '';
+            document.getElementById('testTitle').value = '';
+            document.getElementById('testModule').value = '';
+            document.getElementById('testDescription').value = '';
+            document.getElementById('testPreconditions').value = '';
+            document.getElementById('testExpectedResult').value = '';
+            document.getElementById('testEvidences').value = '';
+            document.getElementById('evidencePreview').innerHTML = '';
+            document.getElementById('stepsContainer').innerHTML = '';
+            stepCounter = 0;
+            addStep();
+            // Regenerar el ID después de limpiar
+            generateTestId();
+        }
+        
+        function renderTestCases() {
+            const container = document.getElementById('testCasesList');
+            
+            if (testCases.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 2a1 1 0 0 0-.894.553L7.382 4H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3.382l-.724-1.447A1 1 0 0 0 15 2H9zM4 10v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9H4z"/>
+                        </svg>
+                        <h3>No hay casos de prueba creados</h3>
+                        <p>Comienza creando tu primer test case en la pestaña "Crear Test Case"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = testCases.map((tc, index) => `
+                <div class="test-case-card" data-module="${tc.module}" data-title="${tc.title}" data-id="${tc.id}">
+                    <div class="test-case-header">
+                        <div>
+                            <div class="test-case-id">${tc.id}</div>
+                            <div class="test-case-title">${tc.title}</div>
+                            <div style="margin-top: 8px;">
+                                <span class="badge badge-priority-${tc.priority}">
+                                    ${tc.priority === 'high' ? 'Alta' : tc.priority === 'medium' ? 'Media' : 'Baja'}
+                                </span>
+                                <span class="badge badge-status-${tc.status}">
+                                    ${tc.status === 'pass' ? 'Pasó' : tc.status === 'fail' ? 'Falló' : 'Pendiente'}
+                                </span>
+                                <span style="color: #718096; font-size: 12px;">📁 ${tc.module}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="color: #4a5568; margin-top: 10px;">${tc.description}</p>
+                    <p style="color: #a0aec0; font-size: 12px; margin-top: 10px;">📅 Creado: ${tc.createdDate}</p>
+                    <div class="test-case-actions">
+                        <button class="btn btn-success btn-small" onclick="updateStatus(${index}, 'pass')">✅ Marcar Pass</button>
+                        <button class="btn btn-danger btn-small" onclick="updateStatus(${index}, 'fail')">❌ Marcar Fail</button>
+                        <button class="btn btn-secondary btn-small" onclick="viewDetails(${index})">👁️ Ver Detalles</button>
+                        <button class="btn btn-primary btn-small" onclick="editTest(${index})">✏️ Editar</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteTest(${index})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateStatus(index, status) {
+            testCases[index].status = status;
+            saveToStorage();
+            renderTestCases();
+            renderStats();
+        }
+        
+        function editTest(index) {
+            const tc = testCases[index];
+            
+            // Activar modo de edición
+            isEditingMode = true;
+            
+            // Cambiar a tab de crear
+            switchTab('create');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            
+            // Llenar el formulario con los datos del test case
+            document.getElementById('testId').value = tc.id;
+            document.getElementById('reqId').value = tc.reqId;
+            document.getElementById('testTitle').value = tc.title;
+            document.getElementById('testModule').value = tc.module;
+            document.getElementById('testPriority').value = tc.priority;
+            document.getElementById('testDescription').value = tc.description;
+            document.getElementById('testPreconditions').value = tc.preconditions;
+            document.getElementById('testExpectedResult').value = tc.expectedResult;
+            
+            // Limpiar pasos existentes
+            document.getElementById('stepsContainer').innerHTML = '';
+            stepCounter = 0;
+            
+            // Cargar los pasos
+            tc.steps.forEach(step => {
+                addStep();
+                const steps = document.querySelectorAll('.step-container');
+                const lastStep = steps[steps.length - 1];
+                lastStep.querySelector('input[placeholder="Hacer clic en el botón de login"]').value = step.action;
+                lastStep.querySelector('input[placeholder="usuario: admin, password: 123456"]').value = step.data;
+                lastStep.querySelector('input[placeholder="El sistema muestra el dashboard principal"]').value = step.expected;
+            });
+            
+            // Mostrar evidencias existentes en preview
+            const preview = document.getElementById('evidencePreview');
+            preview.innerHTML = '';
+            if (tc.evidences && tc.evidences.length > 0) {
+                tc.evidences.forEach(ev => {
+                    const img = document.createElement('img');
+                    img.src = ev.data;
+                    img.style.width = '100px';
+                    img.style.height = '100px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '8px';
+                    img.style.border = '2px solid #e2e8f0';
+                    preview.appendChild(img);
+                });
+            }
+            
+            // No eliminar el test case, solo marcar que se está editando
+            // El testCounter se mantiene igual para que use el mismo ID
+            testCounter = parseInt(tc.id.split('-')[1]);
+            
+            alert('✏️ Test case cargado para edición. Modifica los datos y guarda.');
+        }
+        
+        function deleteTest(index) {
+            if (confirm('¿Estás seguro de eliminar este test case?')) {
+                testCases.splice(index, 1);
+                saveToStorage();
+                renderTestCases();
+                renderStats();
+            }
+        }
+        
+        function viewDetails(index) {
+            const tc = testCases[index];
+            let stepsHTML = tc.steps.map(s => 
+                `${s.number}. ${s.action}\n   Datos: ${s.data}\n   Esperado: ${s.expected}`
+            ).join('\n\n');
+            
+            let detailsMessage = `📋 DETALLES DEL TEST CASE\n\n` +
+                  `ID: ${tc.id}\n` +
+                  `Requisito: ${tc.reqId}\n` +
+                  `Título: ${tc.title}\n` +
+                  `Módulo: ${tc.module}\n\n` +
+                  `DESCRIPCIÓN:\n${tc.description}\n\n` +
+                  `PRE-CONDICIONES:\n${tc.preconditions}\n\n` +
+                  `PASOS:\n${stepsHTML}\n\n` +
+                  `RESULTADO ESPERADO:\n${tc.expectedResult}`;
+            
+            if (tc.evidences && tc.evidences.length > 0) {
+                detailsMessage += `\n\n📷 EVIDENCIAS: ${tc.evidences.length} imagen(es)`;
+                
+                // Mostrar evidencias en un modal o ventana
+                const modal = document.createElement('div');
+                modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 9999; flex-direction: column; padding: 20px; overflow-y: auto;';
+                
+                const content = document.createElement('div');
+                content.style.cssText = 'background: white; padding: 30px; border-radius: 12px; max-width: 90%; max-height: 90%; overflow-y: auto;';
+                
+                content.innerHTML = `
+                    <h2 style="margin-bottom: 20px;">📋 ${tc.id} - ${tc.title}</h2>
+                    <p style="white-space: pre-wrap; margin-bottom: 20px;">${detailsMessage}</p>
+                    <h3 style="margin-top: 20px; margin-bottom: 10px;">📷 Evidencias:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                        ${tc.evidences.map(ev => `
+                            <div style="border: 2px solid #e2e8f0; border-radius: 8px; padding: 10px;">
+                                <img src="${ev.data}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px; margin-bottom: 8px;">
+                                <p style="font-size: 12px; color: #718096; word-break: break-all;">${ev.name}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cerrar</button>
+                `;
+                
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+                modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+            } else {
+                alert(detailsMessage);
+            }
+        }
+        
+        function filterTests(query) {
+            const cards = document.querySelectorAll('.test-case-card');
+            query = query.toLowerCase();
+            
+            cards.forEach(card => {
+                const text = (card.dataset.id + card.dataset.title + card.dataset.module).toLowerCase();
+                card.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+        
+        function renderStats() {
+            const total = testCases.length;
+            const pass = testCases.filter(tc => tc.status === 'pass').length;
+            const fail = testCases.filter(tc => tc.status === 'fail').length;
+            const pending = testCases.filter(tc => tc.status === 'pending').length;
+            
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPass').textContent = pass;
+            document.getElementById('statFail').textContent = fail;
+            document.getElementById('statPending').textContent = pending;
+            
+            // Stats por módulo
+            const moduleMap = {};
+            testCases.forEach(tc => {
+                if (!moduleMap[tc.module]) {
+                    moduleMap[tc.module] = { total: 0, pass: 0, fail: 0 };
+                }
+                moduleMap[tc.module].total++;
+                if (tc.status === 'pass') moduleMap[tc.module].pass++;
+                if (tc.status === 'fail') moduleMap[tc.module].fail++;
+            });
+            
+            const moduleStatsHTML = Object.entries(moduleMap).map(([module, stats]) => {
+                const passRate = stats.total > 0 ? Math.round((stats.pass / stats.total) * 100) : 0;
+                return `
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>${module}</strong>
+                            <span style="color: #718096;">${stats.pass}/${stats.total} pasados (${passRate}%)</span>
+                        </div>
+                        <div style="background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden;">
+                            <div style="background: linear-gradient(90deg, #48bb78, #38a169); height: 100%; width: ${passRate}%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('moduleStats').innerHTML = moduleStatsHTML || '<p style="color: #a0aec0;">No hay datos disponibles</p>';
+        }
+    </script>
+</body>
+</html>
